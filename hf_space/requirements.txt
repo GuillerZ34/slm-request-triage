@@ -1,0 +1,6 @@
+torch==2.9.1
+transformers
+peft
+accelerate
+pydantic>=2.0
+spaces

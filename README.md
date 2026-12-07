@@ -5,6 +5,9 @@ A 0.5B-parameter model (Qwen2.5-0.5B + LoRA) that reads an incoming customer mes
 servers, whether reboots are a constraint, how urgent it is, and whether a human must look at it.
 It is compared against a 550B-parameter LLM used through an API, on a hand-reviewed test set.
 
+**Live demo:** https://huggingface.co/spaces/guillez34/request-triage-slm (Hugging Face Space on a shared free GPU;
+the first request after a quiet period can take a few seconds).
+
 The business setting is a fictional Linux live-patching vendor ("Acme Patch") with four product lines,
 so the whole project is synthetic and contains no real customer data.
 
@@ -21,6 +24,12 @@ described below. With n = 100, a difference of a few points between two rows is 
 (the 95% interval of a 80% score is roughly +/- 8 points).
 
 <!-- RESULTS:START -->
+| Model | Exact match | Exact, excl. urgency | Products F1 | Systems | Server count | Reboot | Urgency | Valid JSON | Latency p50 / p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| LLM baseline: Nemotron 3 Ultra 550B, 6-shot prompt (API, free tier) | 78% | 88% | 0.986 | 95% | 97% | 95% | 88% | 99% | 8.0 s / 28.4 s |
+| Fine-tuned v1: Qwen2.5-0.5B + LoRA (T4 GPU) | 74% | 85% | 0.962 | 100% | 94% | 97% | 86% | 100% | 2.3 s / 2.8 s |
+| Fine-tuned v2: urgency labels cleaned (T4 GPU) | 81% | 87% | 0.961 | 100% | 95% | 97% | 92% | 100% | 2.3 s / 2.8 s |
+| Fine-tuned v2 on a laptop CPU (8 threads, merged fp32) | 81% | 87% | 0.961 | 100% | 95% | 97% | 92% | 100% | 4.9 s / 5.7 s |
 <!-- RESULTS:END -->
 
 How to read it:
@@ -73,13 +82,14 @@ How to read it:
 - **Urgency is subjective**, and the urgency rule was written after looking at model errors on the test set, so
   urgency scores partly measure agreement with that rule. That is why "exact match excluding urgency" is reported.
 - **Server counts across several systems** ("300 and 200 nodes") are sometimes mis-added by the 0.5B model.
-- The Dockerfile is built by the CI job but has not been run on a local machine.
+- The Docker image is built and smoke-tested in CI (GitHub Actions starts the container and sends a real request);
+  I have not run it on a local machine.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt            # data tools + tests
-pytest                                     # 31 tests, no GPU or model weights needed
+pytest                                     # 33 tests, no GPU or model weights needed
 
 # data (needs an OpenRouter key in .env, see .env.example)
 python -m src.generate_dataset --n 1000 --batch 20
@@ -101,7 +111,10 @@ pip install -r requirements-agent.txt
 python -m src.agent --api http://127.0.0.1:8000 "Do you sell Dell servers? Need a quote."
 
 # docker
-docker build -t request-triage-slm . && docker run -p 8000:8000 request-triage-slm
+docker build -t request-triage-slm . && docker run -p 8000:8000 request-triage-slm   # demo page at http://localhost:8000/
+
+# Hugging Face Space (Gradio + ZeroGPU; Docker / CPU Spaces now require a paid plan)
+python -m src.make_space        # builds ./space, upload its contents to a new Gradio Space
 ```
 
 ## Repository layout
@@ -116,6 +129,7 @@ src/evaluate.py        metrics and error files
 src/postprocess.py     rule layer applied on top of model predictions
 src/infer.py, api.py   CPU inference and the FastAPI service
 src/agent.py           LangGraph workflow: routing, human approval, draft replies
+hf_space/              Gradio app for the Hugging Face Space (src/make_space.py assembles it)
 src/bench_cpu.py       latency / accuracy check on CPU
 notebooks/             LoRA training notebook (Kaggle)
 models/adapter_v2/     the trained LoRA adapter (35 MB)

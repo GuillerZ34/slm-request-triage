@@ -34,7 +34,7 @@ class Triager:
         self.lock = threading.Lock()
         self.tok = AutoTokenizer.from_pretrained(base_model)
         base = AutoModelForCausalLM.from_pretrained(base_model, dtype=torch.float32)
-        self.model = PeftModel.from_pretrained(base, adapter_dir).merge_and_unload().to(device).eval()
+        self.model = PeftModel.from_pretrained(base, adapter_dir, torch_device="cpu").merge_and_unload().to(device).eval()
 
     def raw(self, text: str) -> str:
         enc = self.tok(PROMPT.format(text=text), return_tensors="pt", add_special_tokens=False).to(self.device)
