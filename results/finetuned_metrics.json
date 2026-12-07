@@ -1,0 +1,21 @@
+{
+  "n": 100,
+  "json_valid_rate": 1.0,
+  "exact_match": 0.71,
+  "field_accuracy": {
+    "products": 0.89,
+    "systems": 1.0,
+    "server_count": 0.94,
+    "reboot_constraint": 0.97,
+    "urgency": 0.86,
+    "needs_human": 0.99
+  },
+  "products_micro_precision": 0.96,
+  "products_micro_recall": 0.9230769230769231,
+  "products_micro_f1": 0.9411764705882353,
+  "needs_human_precision": 0.9655172413793104,
+  "needs_human_recall": 1.0,
+  "latency_p50_s": 2.33,
+  "latency_p95_s": 2.805,
+  "mean_cost_usd": null
+}

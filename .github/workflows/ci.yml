@@ -1,0 +1,32 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt fastapi httpx langgraph requests
+      - run: pytest -q
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the serving image (verifies the Dockerfile; does not push)
+        run: docker build -t request-triage-slm .
+      - name: Smoke test the container (start it and send a real request)
+        run: |
+          docker run -d --name triage -p 8000:8000 request-triage-slm
+          for i in $(seq 1 60); do
+            if curl -sf localhost:8000/health > /dev/null; then break; fi
+            sleep 5
+          done
+          curl -sf localhost:8000/health
+          curl -sf -X POST localhost:8000/triage -H "content-type: application/json" \
+            -d '{"text":"We run CentOS 7 on 200 servers and cannot afford reboots."}' | tee out.json
+          grep -q '"valid":true' out.json
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker logs triage || true
