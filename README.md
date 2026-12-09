@@ -26,7 +26,7 @@ described below. With n = 100, a difference of a few points between two rows is 
 <!-- RESULTS:START -->
 | Model | Exact match | Exact, excl. urgency | Products F1 | Systems | Server count | Reboot | Urgency | Valid JSON | Latency p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|
-| LLM baseline: Nemotron 3 Ultra 550B, 6-shot prompt (API, free tier) | 78% | 88% | 0.986 | 95% | 97% | 95% | 88% | 99% | 8.0 s / 28.4 s |
+| LLM baseline: Nemotron 3 Ultra 550B, 6-shot prompt (API, free tier) | 79% | 89% | 0.990 | 96% | 98% | 96% | 89% | 100% | 8.1 s / 28.4 s |
 | Fine-tuned v1: Qwen2.5-0.5B + LoRA (T4 GPU) | 74% | 85% | 0.962 | 100% | 94% | 97% | 86% | 100% | 2.3 s / 2.8 s |
 | Fine-tuned v2: urgency labels cleaned (T4 GPU) | 81% | 87% | 0.961 | 100% | 95% | 97% | 92% | 100% | 2.3 s / 2.8 s |
 | Fine-tuned v2 on a laptop CPU (8 threads, merged fp32) | 81% | 87% | 0.961 | 100% | 95% | 97% | 92% | 100% | 4.9 s / 5.7 s |
